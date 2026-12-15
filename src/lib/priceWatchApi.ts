@@ -50,11 +50,49 @@ export type ThresholdKey = (typeof THRESHOLD_FIELDS)[number]['key'];
 export type ThresholdValues = Record<ThresholdKey, number | null>;
 
 export const RATIO_THRESHOLD_FIELDS = [
-	{ key: 'ratio_up_pct', label: 'Ratio up percent' },
-	{ key: 'ratio_down_pct', label: 'Ratio down percent' },
-	{ key: 'ratio_up', label: 'Ratio up' },
-	{ key: 'ratio_down', label: 'Ratio down' }
+	{
+		key: 'ratio_up_pct',
+		label: 'Percent up',
+		hint: 'Alert when the ratio rises by this percent. Example: 3 means up 3 percent.'
+	},
+	{
+		key: 'ratio_down_pct',
+		label: 'Percent down',
+		hint: 'Use a positive number. Example: 1 means the ratio falls by 1 percent.'
+	},
+	{
+		key: 'ratio_up',
+		label: 'Amount up',
+		hint: 'Alert when the ratio rises by this many cheap tokens per 1 expensive token.'
+	},
+	{
+		key: 'ratio_down',
+		label: 'Amount down',
+		hint: 'Use a positive number. This is how many cheap tokens the ratio must fall, not a percent.'
+	}
 ] as const;
+
+/** Exchange name used in ratio alerts. PulseX is spelled out the way Telegram says it. */
+export function ratioExchangeLabel(source: string | null | undefined): string {
+	const id = (source ?? '').trim();
+	if (id === 'liberty') return 'Liberty Pools';
+	if (id === 'uniswap') return 'Uniswap';
+	return 'PulseX v2';
+}
+
+/** "12450 PLS to 1 HEX". A bare number is returned when the API did not name the sides. */
+export function ratioSpoken(
+	ratio: string | null | undefined,
+	cheap: string | null | undefined,
+	expensive: string | null | undefined
+): string {
+	const amount = (ratio ?? '').trim();
+	const cheapLabel = (cheap ?? '').trim();
+	const expensiveLabel = (expensive ?? '').trim();
+	if (!amount) return '';
+	if (!cheapLabel || !expensiveLabel) return amount;
+	return `${amount} ${cheapLabel} to 1 ${expensiveLabel}`;
+}
 
 export type RatioThresholdKey = (typeof RATIO_THRESHOLD_FIELDS)[number]['key'];
 
@@ -838,6 +876,11 @@ export type BestPair = {
 	source: string;
 	base_pair_address: string | null;
 	quote_pair_address: string | null;
+	cheap_symbol: string;
+	expensive_symbol: string;
+	cheap_token_address: string;
+	ratio_unit_address: string;
+	exchange: string;
 };
 
 export type SavedRatioWatch = {
@@ -854,6 +897,11 @@ export type SavedRatioWatch = {
 	pair_address: string | null;
 	base_pair_address: string | null;
 	quote_pair_address: string | null;
+	cheap_symbol: string;
+	expensive_symbol: string;
+	cheap_token_address: string;
+	ratio_unit_address: string;
+	exchange: string;
 } & RatioThresholdValues;
 
 export type RatioWatchCreateBody = {
@@ -863,6 +911,7 @@ export type RatioWatchCreateBody = {
 	name: string;
 	symbol: string;
 	source?: string;
+	pair_address?: string;
 } & RatioThresholdValues;
 
 function asBestPair(value: unknown, chainId: string): BestPair | null {
@@ -889,7 +938,12 @@ function asBestPair(value: unknown, chainId: string): BestPair | null {
 		priced_in: asText(value.priced_in).trim(),
 		source: asText(value.source).trim() || DEFAULT_PRICE_SOURCE,
 		base_pair_address: asText(value.base_pair_address).trim() || null,
-		quote_pair_address: asText(value.quote_pair_address).trim() || null
+		quote_pair_address: asText(value.quote_pair_address).trim() || null,
+		cheap_symbol: asText(value.cheap_symbol).trim(),
+		expensive_symbol: asText(value.expensive_symbol).trim(),
+		cheap_token_address: asText(value.cheap_token_address).trim(),
+		ratio_unit_address: asText(value.ratio_unit_address).trim(),
+		exchange: asText(value.exchange).trim() || ratioExchangeLabel(asText(value.source))
 	};
 }
 
@@ -1004,6 +1058,11 @@ function asRatioWatch(value: unknown): SavedRatioWatch | null {
 		pair_address: asText(value.pair_address).trim() || null,
 		base_pair_address: asText(value.base_pair_address).trim() || null,
 		quote_pair_address: asText(value.quote_pair_address).trim() || null,
+		cheap_symbol: asText(value.cheap_symbol).trim(),
+		expensive_symbol: asText(value.expensive_symbol).trim(),
+		cheap_token_address: asText(value.cheap_token_address).trim(),
+		ratio_unit_address: asText(value.ratio_unit_address).trim(),
+		exchange: asText(value.exchange).trim() || ratioExchangeLabel(asText(value.source)),
 		...thresholds
 	};
 }
@@ -1044,6 +1103,8 @@ export async function createRatioWatch(
 		symbol: body.symbol,
 		source: body.source?.trim() || DEFAULT_PRICE_SOURCE
 	};
+	const pinned = body.pair_address?.trim() ?? '';
+	if (pinned) payload.pair_address = pinned;
 	const magnitudes = ratioThresholdPayload(body);
 	for (const field of RATIO_THRESHOLD_FIELDS) payload[field.key] = magnitudes[field.key];
 	const json = await request('/me/ratio-watches', 'POST', token, payload);
@@ -1178,7 +1239,7 @@ function sortByRank(rows: RankingRow[]): RankingRow[] {
 		.map((item) => item.row);
 }
 
-/** Live rankings. Window 1h stores the same rows when window 10 is empty. */
+/** Live rankings from window 10. Window 1h is a separate board, used only when 10 is empty. */
 export async function getBestBoard(chainId: string = CURRENT_CHAIN_ID): Promise<RankingRow[]> {
 	const live = await getRankings('10', chainId);
 	const rows = live.length > 0 ? live : await getRankings('1h', chainId);
