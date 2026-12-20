@@ -816,12 +816,6 @@
           transform: var(--wa-button-transform-active);
         }
 
-        @media (prefers-reduced-motion: reduce) {
-          &:hover,
-          &:active {
-            transform: none;
-          }
-        }
       }
     }
 

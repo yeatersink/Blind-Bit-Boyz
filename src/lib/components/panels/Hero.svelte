@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import {
 		formatCryptoPrice,
 		formatLargeNumber,
@@ -67,19 +69,19 @@
 		<Bookmark {address} {name} {chainId} {type} />
 	</div>
 	{#if logo}
-		<img class="h-16 w-16" slot="media" src={logo} alt="{name} logo" />
+		<img class="h-16 w-16" slot="media" src={logo} alt={L("{v0} logo", { v0: L(name) })} />
 	{/if}
 	{#if usd}
-		<p>Current Price: {formatCryptoPrice(usd)}</p>
+		<p>{L("Current Price: {v0}", { v0: L(formatCryptoPrice(usd)) })}</p>
 	{/if}
 	{#if usd24h}
 		{@render percentageChange('Price Change (24h)', usd24h)}
 	{/if}
 	{#if marketCap}
-		<p>Market Cap: {formatLargeNumber(marketCap, undefined, true, '$')}</p>
+		<p>{L("Market Cap: {v0}", { v0: L(formatLargeNumber(marketCap, undefined, true, '$')) })}</p>
 	{/if}
 	{#if fullyDilutedValuation}
-		<p>Fully Diluted Valuation: {formatLargeNumber(fullyDilutedValuation, undefined, true, '$')}</p>
+		<p>{L("Fully Diluted Valuation: {v0}", { v0: L(formatLargeNumber(fullyDilutedValuation, undefined, true, '$')) })}</p>
 	{/if}
 	{#if volume24h}
 		{@render largeNumberChange('Volume Change (24h)', volume24h)}
@@ -91,17 +93,17 @@
 	{#if number < 0}
 		<div class="flex text-red-500">
 			<span>{text}: {formatLargeNumber(number, undefined, true, '$')}</span>
-			<wa-icon family="solid" name="arrow-down" label="Downwards arrow"></wa-icon>
+			<wa-icon family="solid" name="arrow-down" label={L("Downwards arrow")}></wa-icon>
 		</div>
 	{:else if number > 0}
 		<div class="flex text-green-500">
 			<span>{text}: {formatLargeNumber(number, undefined, true, '$')}</span>
-			<wa-icon family="solid" name="arrow-up" label="Upwards arrow"></wa-icon>
+			<wa-icon family="solid" name="arrow-up" label={L("Upwards arrow")}></wa-icon>
 		</div>
 	{:else}
 		<div class="flex text-gray-500">
 			<span>{text}: {formatLargeNumber(number, undefined, true, '$')}</span>
-			<wa-icon family="solid" name="minus" label="No Change"></wa-icon>
+			<wa-icon family="solid" name="minus" label={L("No Change")}></wa-icon>
 		</div>
 	{/if}
 {/snippet}
@@ -110,17 +112,17 @@
 	{#if number < 0}
 		<div class="flex text-red-500">
 			<span>{text}: {formatPercentage(number)}</span>
-			<wa-icon family="solid" name="arrow-down" label="Downwards arrow"></wa-icon>
+			<wa-icon family="solid" name="arrow-down" label={L("Downwards arrow")}></wa-icon>
 		</div>
 	{:else if number > 0}
 		<div class="flex text-green-500">
 			<span>{text}: {formatPercentage(number)}</span>
-			<wa-icon family="solid" name="arrow-up" label="Upwards arrow"></wa-icon>
+			<wa-icon family="solid" name="arrow-up" label={L("Upwards arrow")}></wa-icon>
 		</div>
 	{:else}
 		<div class="flex text-gray-500">
 			<span>{text}: {formatPercentage(number)}</span>
-			<wa-icon family="solid" name="minus" label="No Change"></wa-icon>
+			<wa-icon family="solid" name="minus" label={L("No Change")}></wa-icon>
 		</div>
 	{/if}
 {/snippet}

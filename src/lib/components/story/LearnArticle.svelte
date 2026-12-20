@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { chapterText, t } from '$lib/i18n/preferences.svelte';
 	import { chapterNeighbors, type StorySlug } from '$lib/story/chapters';
 
 	let { slug, children }: { slug: StorySlug; children: Snippet } = $props();
@@ -8,44 +9,42 @@
 </script>
 
 <svelte:head>
-	<title>{neighbors.current.title} — Blind Bit Boys</title>
+	<title>{t('learn.pageTitle', { title: chapterText(neighbors.current.id, 'title') })}</title>
 	<meta
 		name="description"
-		content="{neighbors.current.title}. A Blind Bit Boys learn page. Education, not financial advice. As of September 2026."
+		content={t('learn.pageDescription', { title: chapterText(neighbors.current.id, 'title') })}
 	/>
 </svelte:head>
 
 <article>
-	<h1>{neighbors.current.title}</h1>
+	<p class="chapter-kicker">{chapterText(neighbors.current.id, 'label')}</p>
+	<h1>{chapterText(neighbors.current.id, 'title')}</h1>
 	{@render children()}
-	<nav aria-label="This chapter">
+	<nav class="chapter-nav" aria-label={t('learn.thisChapter')}>
 		<p>
 			<a class="story-link" href="/#{neighbors.current.id}"
-				>Back to {neighbors.current.label} on the story</a
+				>{t('learn.back', { label: chapterText(neighbors.current.id, 'label') })}</a
 			>
 		</p>
 		<ul>
 			{#if neighbors.prev}
 				<li>
 					<a class="story-link" href="/learn/{neighbors.prev.slug}"
-						>Previous: {neighbors.prev.title}</a
+						>{t('learn.prev', { title: chapterText(neighbors.prev.id, 'title') })}</a
 					>
 				</li>
 			{/if}
 			{#if neighbors.next}
 				<li>
 					<a class="story-link" href="/learn/{neighbors.next.slug}"
-						>Next: {neighbors.next.title}</a
+						>{t('learn.next', { title: chapterText(neighbors.next.id, 'title') })}</a
 					>
 				</li>
 			{/if}
 		</ul>
+		<p>
+			<a class="story-cta" href="/search">{t('learn.searchTokens')}</a>
+		</p>
 	</nav>
-	<p>
-		<a class="story-cta" href="/search">Search tokens</a>
-	</p>
-	<p>
-		Not financial advice. This page is education, as of September 2026. It is not a recommendation to
-		buy, sell, bridge, stake, or sign a transaction, and it is not a promise about price or yield.
-	</p>
+	<p>{t('learn.disclaimer')}</p>
 </article>

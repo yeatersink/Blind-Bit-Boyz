@@ -1473,14 +1473,14 @@
 		margin: 0;
 		padding: 0.85rem 1rem;
 		overflow-wrap: anywhere;
-		border: 2px solid #d4af37;
-		border-radius: 0.375rem;
-		background: #111827;
-		color: #f3f4f6;
+		border: 2px solid var(--separator-strong);
+		border-radius: var(--radius);
+		background: var(--surface);
+		color: var(--label);
 		font-weight: 700;
 		line-height: 1.5;
 		transform: translateX(-50%);
-		box-shadow: 0 8px 24px rgb(0 0 0 / 0.45);
+		box-shadow: none;
 		pointer-events: none;
 	}
 
@@ -1513,7 +1513,7 @@
 	.pw fieldset {
 		margin-top: 1.25rem;
 		padding: 0.75rem 1rem 1rem;
-		border: 1px solid #d4af37;
+		border: 1px solid var(--separator-strong);
 		border-radius: 0.375rem;
 	}
 
@@ -1560,7 +1560,7 @@
 	}
 
 	.pw button:focus-visible {
-		outline: 2px solid #fff;
+		outline: 2px solid var(--focus);
 		outline-offset: 3px;
 	}
 

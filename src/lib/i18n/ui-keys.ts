@@ -582,7 +582,7 @@ export const UI_KEYS: Record<string, string> = {
 	"Token search": "ui.token-search-2",
 	"Instructions": "ui.instructions",
 	"Official Links": "ui.official-links",
-	"Data source": "ui.data-source",
+	"Data source": "ui.data-source-label",
 	"Gecko Terminal": "ui.gecko-terminal",
 	"Moralis": "ui.moralis",
 	"Name, symbol, or contract address": "ui.name-symbol-or-contract-address",

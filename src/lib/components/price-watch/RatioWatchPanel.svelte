@@ -868,7 +868,7 @@
 	fieldset {
 		margin-top: 1.25rem;
 		padding: 0.75rem 1rem 1rem;
-		border: 1px solid #d4af37;
+		border: 1px solid var(--separator-strong);
 		border-radius: 0.375rem;
 	}
 
@@ -917,7 +917,7 @@
 
 	button:focus-visible,
 	input:focus-visible {
-		outline: 2px solid #fff;
+		outline: 2px solid var(--focus);
 		outline-offset: 3px;
 	}
 

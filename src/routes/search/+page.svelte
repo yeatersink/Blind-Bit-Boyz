@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import { onMount, tick } from 'svelte';
 	import AccessTabs from '$lib/components/AccessTabs.svelte';
 	import Saved from '$lib/components/SavedSearches/Saved.svelte';
@@ -157,17 +159,17 @@
 </script>
 
 <svelte:head>
-	<title>Search</title>
+	<title>{L("Search")}</title>
 	<meta
 		name="description"
-		content="Search for a token or pool by name, symbol, or contract address"
+		content={L("Search for a token or pool by name, symbol, or contract address")}
 	/>
 </svelte:head>
 
-<h1>Search</h1>
+<h1>{L("Search")}</h1>
 
 <AccessTabs
-	label="New Search and Bookmarked Tokens"
+	label={L("New Search and Bookmarked Tokens")}
 	bind:active={section}
 	onEnter={enterSection}
 	tabs={[
@@ -183,8 +185,10 @@
 	tabindex="-1"
 	hidden={section !== 'new'}
 >
-	<h2>New Search</h2>
+	<h2>{L("New Search")}</h2>
+	<div class="search-panel">
 		<form
+			class="search-form"
 			novalidate
 			onsubmit={(event) => {
 				event.preventDefault();
@@ -192,35 +196,35 @@
 			}}
 		>
 			<div>
-				<label for="search-source">Data source</label>
+				<label for="search-source">{L("Data source")}</label>
 				<select id="search-source" value={dataSource} onchange={onSourceChange}>
-					<option value="gecko">Gecko Terminal</option>
-					<option value="moralis">Moralis</option>
+					<option value="gecko">{L("Gecko Terminal")}</option>
+					<option value="moralis">{L("Moralis")}</option>
 				</select>
 			</div>
 
 			<div>
-				<label for="search-chain">Chain</label>
+				<label for="search-chain">{L("Chain")}</label>
 				<select id="search-chain" bind:value={chain}>
 					{#each chainList as chainItem}
-						<option value={chainItem.value}>{chainItem.label}</option>
+						<option value={chainItem.value}>{L(chainItem.label)}</option>
 					{/each}
 				</select>
 			</div>
 
 			<div>
-				<label for="search-query">Name, symbol, or contract address</label>
+				<label for="search-query">{L("Name, symbol, or contract address")}</label>
 				<input id="search-query" type="search" bind:value={search} />
 			</div>
 
 			{#if dataSource === 'moralis'}
-				<wa-details summary="Advanced">
+				<wa-details summary={L("Advanced")}>
 					<section>
 						<div>
 							<wa-input
-								label="Limit Number"
+								label={L("Limit Number")}
 								type="number"
-								hint="How many results to return"
+								hint={L("How many results to return")}
 								value={String(limit)}
 								min="1"
 								max="50"
@@ -233,62 +237,55 @@
 						</div>
 						<div>
 							<wa-checkbox
-								hint="Only show verified contracts"
+								hint={L("Only show verified contracts")}
 								checked={verified}
-								onchange={(event: Event) => (verified = fieldChecked(event))}>Verified</wa-checkbox
+								onchange={(event: Event) => (verified = fieldChecked(event))}>{L("Verified")}</wa-checkbox
 							>
 						</div>
 						<div>
 							<wa-checkbox
-								hint="Make verified contracts appear first"
+								hint={L("Make verified contracts appear first")}
 								checked={boostVerified}
-								onchange={(event: Event) => (boostVerified = fieldChecked(event))}
-								>Boost Verified</wa-checkbox
+								onchange={(event: Event) => (boostVerified = fieldChecked(event))}>{L("Boost Verified")}</wa-checkbox
 							>
 						</div>
 						<div>
 							<wa-select
-								label="Sort By"
+								label={L("Sort By")}
 								value={sortBy}
-								onchange={(event: Event) => (sortBy = fieldValue(event))}
-							>
-								<wa-option value="volume1hDesc">Volume 1h Desc</wa-option>
-								<wa-option value="volume24hDesc">Volume 24h Desc</wa-option>
-								<wa-option value="liquidityDesc">Liquidity Desc</wa-option>
-								<wa-option value="marketCapDesc">Market Cap Desc</wa-option>
+								onchange={(event: Event) => (sortBy = fieldValue(event))}>
+								<wa-option value="volume1hDesc">{L("Volume 1h Desc")}</wa-option>
+								<wa-option value="volume24hDesc">{L("Volume 24h Desc")}</wa-option>
+								<wa-option value="liquidityDesc">{L("Liquidity Desc")}</wa-option>
+								<wa-option value="marketCapDesc">{L("Market Cap Desc")}</wa-option>
 							</wa-select>
 						</div>
 					</section>
 				</wa-details>
 			{:else}
-				<p>Verified, boost verified, sort, and limit apply to Moralis only.</p>
+				<p>{L("Verified, boost verified, sort, and limit apply to Moralis only.")}</p>
 			{/if}
 
 			<div>
-				<!-- svelte-ignore a11y_click_events_have_key_events -->
-				<!-- svelte-ignore a11y_no_static_element_interactions -->
-				<wa-button role="button" tabindex="0" type="button" onclick={() => getSearchResults()}
-					>Search</wa-button
-				>
+				<button type="submit">{L("Search")}</button>
 			</div>
 		</form>
+	</div>
 
-		{#if dataSource === 'gecko' || results?.source === 'gecko'}
+	{#if dataSource === 'gecko' || results?.source === 'gecko'}
 			<p>
 				<a href="https://www.geckoterminal.com/?utm_source=blind-bit-boyz&utm_medium=referral">
-					On-chain data provided by GeckoTerminal
+					{L("On-chain data provided by GeckoTerminal")}
 				</a>
 			</p>
 		{/if}
 
 		{#if results}
 			<wa-divider></wa-divider>
-			<h2>Results</h2>
-			<p role="alert">{results.total} results found</p>
+			<h2>{L("Results")}</h2>
+			<p role="alert">{L("{v0} results found", { v0: L(results.total) })}</p>
 			{#if results.result.length > 0}
-				<ul
-					class="mx-8 grid list-none grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
-				>
+				<ul class="search-results">
 					{#each results.result as result (result.type + (result.pairAddress ?? result.tokenAddress))}
 						<li>
 							<wa-card>
@@ -311,27 +308,23 @@
 										/>
 									{/if}
 								</div>
-								<p>Chain: {chainLabel(result.chainKey || result.chainId)}</p>
+								<p>{L("Chain: {v0}", { v0: L(chainLabel(result.chainKey || result.chainId)) })}</p>
 								<p>Price: {priceText(result.priceUsd)}</p>
 								{#if volumeText(result.volumeUsd)}
 									<p>Volume: {volumeText(result.volumeUsd)}</p>
 								{/if}
-								<p>{result.type === 'pair' ? 'Pair' : 'Token'}</p>
-								<p>Address: {resultAddress(result)}</p>
+								<p>{L(result.type === L("pair") ? L("Pair") : L("Token"))}</p>
+								<p>{L("Address: {v0}", { v0: L(resultAddress(result)) })}</p>
 								<wa-copy-button value={resultAddress(result)}></wa-copy-button>
-								<p>
-									Verified contract: {result.verified === null || result.verified === undefined
+								<p>{L("Verified contract: {v0}", { v0: L(result.verified === null || result.verified === undefined
 										? 'n/a'
 										: result.verified
-											? 'Yes'
-											: 'No'}
-								</p>
-								<p>
-									Security score: {result.securityScore === null ||
+											? L("Yes")
+											: L("No")) })}</p>
+								<p>{L("Security score: {v0}", { v0: L(result.securityScore === null ||
 									result.securityScore === undefined
 										? 'n/a'
-										: `${result.securityScore}/100`}
-								</p>
+										: `${result.securityScore}/100`) })}</p>
 							</wa-card>
 						</li>
 					{/each}
@@ -339,11 +332,11 @@
 			{/if}
 		{:else if error}
 			<wa-divider></wa-divider>
-			<h2>Error</h2>
-			<p role="alert">Error: {error}</p>
+			<h2>{L("Error")}</h2>
+			<p role="alert">{L("Error: {v0}", { v0: L(error) })}</p>
 		{:else if loading}
 			<wa-divider></wa-divider>
-			<p role="alert">Searching...</p>
+			<p role="alert">{L("Searching...")}</p>
 		{/if}
 </div>
 
@@ -354,6 +347,6 @@
 	tabindex="-1"
 	hidden={section !== 'saved'}
 >
-	<h2>Bookmarked Tokens</h2>
+	<h2>{L("Bookmarked Tokens")}</h2>
 	<Saved />
 </div>

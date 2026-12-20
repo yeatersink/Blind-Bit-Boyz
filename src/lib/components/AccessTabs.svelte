@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	type Tab = { id: string; label: string };
 
 	interface Props {
@@ -46,7 +48,7 @@
 	}
 </script>
 
-<div class="access-tabs" role="tablist" aria-label={label} tabindex="-1" onkeydown={onKey}>
+<div class="access-tabs" role="tablist" aria-label={L(label)} tabindex="-1" onkeydown={onKey}>
 	{#each tabs as tab (tab.id)}
 		<button
 			class="access-tab"
@@ -58,7 +60,7 @@
 			tabindex={active === tab.id ? 0 : -1}
 			onclick={() => (active = tab.id)}
 		>
-			{tab.label}
+			{L(tab.label)}
 		</button>
 	{/each}
 </div>
@@ -80,33 +82,37 @@
 		min-height: 2.75rem;
 		margin: 0;
 		padding: 0.55rem 1.1rem;
-		border: 2px solid #d4af37;
-		border-radius: 0.375rem;
-		background: #1f2937;
-		color: #f3f4f6;
+		border: 2px solid var(--separator-strong);
+		border-radius: var(--radius);
+		background: var(--surface);
+		color: var(--label);
 		font-size: 1rem;
 		font-weight: 700;
 		white-space: nowrap;
+		transition:
+			background-color var(--duration) var(--ease),
+			border-color var(--duration) var(--ease),
+			color var(--duration) var(--ease);
 	}
 
 	.access-tab:hover {
-		background: #374151;
-		color: #f3f4f6;
+		background: var(--surface-2);
+		color: var(--label);
 	}
 
 	.access-tab:focus-visible {
-		outline: 2px solid #e6c35c;
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 
 	.access-tab[aria-selected='true'] {
-		background: #d4af37;
-		color: #14120b;
-		border-color: #d4af37;
+		background: var(--accent-fill);
+		color: var(--accent-fill-text);
+		border-color: var(--accent-fill);
 	}
 
 	.access-tab[aria-selected='true']:hover {
-		background: #e6c35c;
-		color: #14120b;
+		background: var(--accent-fill);
+		color: var(--accent-fill-text);
 	}
 </style>

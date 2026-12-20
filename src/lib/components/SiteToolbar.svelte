@@ -128,9 +128,9 @@
 		justify-content: flex-end;
 		gap: 0.55rem 0.75rem;
 		padding: 0.45rem 0.6rem;
-		border: 1px solid rgb(212 175 55 / 0.55);
-		border-radius: 0.5rem;
-		background: rgb(20 18 11 / 0.92);
+		border: 1px solid var(--separator);
+		border-radius: var(--radius);
+		background: var(--surface);
 	}
 
 	.a11y {
@@ -141,8 +141,8 @@
 	#text-size-label {
 		display: block;
 		margin-bottom: 0.15rem;
-		color: #f0d78c;
-		font-size: 0.75rem;
+		color: var(--label-2);
+		font-size: 0.8rem;
 		font-weight: 700;
 		letter-spacing: 0.02em;
 	}
@@ -153,10 +153,10 @@
 	.invert {
 		min-height: 2.75rem;
 		padding: 0.45rem 0.75rem;
-		border: 2px solid #d4af37;
-		border-radius: 0.375rem;
-		background: #000;
-		color: #f3f4f6;
+		border: 2px solid var(--separator-strong);
+		border-radius: var(--radius);
+		background: var(--bg);
+		color: var(--label);
 		font: inherit;
 		font-weight: 700;
 		cursor: pointer;
@@ -187,8 +187,9 @@
 	}
 
 	.a11y-trigger[aria-expanded='true'] {
-		background: #d4af37;
-		color: #14120b;
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
+		color: var(--accent-fill-text);
 	}
 
 	.a11y-panel {
@@ -203,10 +204,10 @@
 		width: max-content;
 		max-width: min(22rem, 90vw);
 		padding: 0.75rem;
-		border: 2px solid #d4af37;
-		border-radius: 0.5rem;
-		background: rgb(20 18 11 / 0.98);
-		box-shadow: 0 0.75rem 1.5rem rgb(0 0 0 / 0.45);
+		border: 1px solid var(--separator-strong);
+		border-radius: var(--radius);
+		background: var(--surface);
+		box-shadow: var(--shadow-soft);
 	}
 
 	.a11y-panel[hidden] {
@@ -230,28 +231,30 @@
 
 	.size-options button[aria-checked='true'],
 	.invert[aria-pressed='true'] {
-		background: #d4af37;
-		color: #14120b;
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
+		color: var(--accent-fill-text);
 	}
 
 	.size-options button:hover,
 	.invert:hover,
 	.a11y-trigger:hover,
 	select:hover {
-		color: #f0d78c;
+		background: var(--surface-2);
 	}
 
 	.size-options button[aria-checked='true']:hover,
 	.invert[aria-pressed='true']:hover,
 	.a11y-trigger[aria-expanded='true']:hover {
-		color: #14120b;
+		color: var(--accent-fill-text);
+		background: var(--accent-fill);
 	}
 
 	select:focus-visible,
 	.a11y-trigger:focus-visible,
 	.size-options button:focus-visible,
 	.invert:focus-visible {
-		outline: 2px solid #fff;
+		outline: 2px solid var(--focus);
 		outline-offset: 3px;
 	}
 </style>

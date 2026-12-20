@@ -4,6 +4,7 @@
 	import '@awesome.me/webawesome/dist/components/icon/icon.js';
 	import '../app.css';
 	import { onMount } from 'svelte';
+	import { onNavigate } from '$app/navigation';
 	import DesktopNav from '$lib/components/DesktopNav.svelte';
 	import SiteToolbar from '$lib/components/SiteToolbar.svelte';
 	import { initPreferences, t } from '$lib/i18n/preferences.svelte';
@@ -11,22 +12,53 @@
 
 	let { children } = $props();
 	let isStory = $derived($page.url.pathname === '/');
+	let scrolled = $state(false);
+	let progress = $state(0);
 
 	onMount(() => {
 		void initPreferences();
+		const update = () => {
+			const root = document.documentElement;
+			const max = root.scrollHeight - root.clientHeight;
+			progress = max > 0 ? Math.min(100, (root.scrollTop / max) * 100) : 0;
+			scrolled = root.scrollTop > 8;
+		};
+		update();
+		window.addEventListener('scroll', update, { passive: true });
+		window.addEventListener('resize', update);
+		return () => {
+			window.removeEventListener('scroll', update);
+			window.removeEventListener('resize', update);
+		};
+	});
+
+	onNavigate((navigation) => {
+		if (!document.startViewTransition) return;
+		return new Promise((resolve) => {
+			document.startViewTransition(async () => {
+				resolve();
+				await navigation.complete;
+			});
+		});
 	});
 </script>
 
 <a class="skip-link" href={isStory ? '#story' : '#main'}>
 	{isStory ? t('skip.story') : t('skip.main')}
 </a>
-<header class="border-gold-500 sticky top-0 z-50 border-b bg-black text-gray-100 shadow-lg">
+<header class="site-header-bar" class:is-scrolled={scrolled}>
 	<div class="site-header">
-		<img src="/bbb-logo.png" class="site-logo" alt={t('logo.alt')} />
+		<a class="site-brand" href="/">
+			<img src="/bbb-logo.png" class="site-logo" alt="" />
+			<span class="site-brand-name">{t('home.title')}</span>
+		</a>
 		<div class="site-header-end">
 			<DesktopNav />
 			<SiteToolbar />
 		</div>
+	</div>
+	<div class="read-progress" aria-hidden="true">
+		<span style:width="{progress}%"></span>
 	</div>
 </header>
 
@@ -34,16 +66,18 @@
 	{#if isStory}
 		{@render children()}
 	{:else}
-		<main id="main" class="flex-grow bg-gray-900 text-gray-100" tabindex="-1">
-			{@render children()}
+		<main id="main" class="site-main" tabindex="-1">
+			<div class="page-shell">
+				{@render children()}
+			</div>
 		</main>
 	{/if}
 </div>
 
-<footer class="border-gold-500 relative z-0 border-t bg-black py-10 text-gray-100">
+<footer class="site-footer">
 	<div class="mx-auto max-w-5xl px-6">
 		<div>
-			<h2 class="text-xl font-semibold text-gray-100">{t('footer.social')}</h2>
+			<h2 class="text-xl font-semibold">{t('footer.social')}</h2>
 			<ul class="mt-4 list-none space-y-3 pl-0">
 				<li>
 					<a
@@ -94,7 +128,7 @@
 					</a>
 				</li>
 			</ul>
-			<p class="mt-6 text-gray-200">{t('footer.disclaimer')}</p>
+			<p class="mt-6">{t('footer.disclaimer')}</p>
 		</div>
 	</div>
 </footer>

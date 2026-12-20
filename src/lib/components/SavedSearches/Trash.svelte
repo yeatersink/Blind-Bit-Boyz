@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import '@awesome.me/webawesome/dist/components/button/button.js';
 	import '@awesome.me/webawesome/dist/components/icon/icon.js';
 	import { savedSearchService } from '$lib/utils/saved.svelte';
@@ -17,5 +19,5 @@
 	variant="neutral"
 	appearance="plain"
 	onclick={() => savedSearchService.remove(address, chainId)}
-	><wa-icon variant="solid" name="trash" label="Delete search"></wa-icon></wa-button
+	><wa-icon variant="solid" name="trash" label={L("Delete search")}></wa-icon></wa-button
 >

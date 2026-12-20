@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import {
@@ -446,40 +448,37 @@
 		void generateChart();
 	}}
 >
-	<h3>Data source</h3>
+	<h3>{L("Data source")}</h3>
 	<div>
-		<label for="data-source">Data source</label>
+		<label for="data-source">{L("Data source")}</label>
 		<select id="data-source" value={dataSource} onchange={onSourceChange}>
-			<option value="gecko">Gecko Terminal</option>
-			<option value="moralis">Moralis</option>
+			<option value="gecko">{L("Gecko Terminal")}</option>
+			<option value="moralis">{L("Moralis")}</option>
 		</select>
 	</div>
 	<div>
-		<label for="currency">Currency</label>
+		<label for="currency">{L("Currency")}</label>
 		<select id="currency" bind:value={currentCurrency}>
 			{#each Object.entries(currencyList) as [key, value]}
-				<option value={key}>{value.text}</option>
+				<option value={key}>{L(value.text)}</option>
 			{/each}
 		</select>
 	</div>
 
-	<h3 id="chart-type-heading">Chart type</h3>
+	<h3 id="chart-type-heading">{L("Chart type")}</h3>
 	<div>
-		<label for="chart-type">Chart type</label>
+		<label for="chart-type">{L("Chart type")}</label>
 		<select id="chart-type" value={currentChartType} onchange={onChartTypeChange}>
 			{#each priceChartTypes as item}
-				<option value={item.value}>{item.label}</option>
+				<option value={item.value}>{L(item.label)}</option>
 			{/each}
 		</select>
 	</div>
 
-	<p id="chart-window-help">
-		Candle size is the width of each bar. Show last is how much history to load. Then press Generate
-		Chart.
-	</p>
-	<h3>Candle size</h3>
+	<p id="chart-window-help">{L("Candle size is the width of each bar. Show last is how much history to load. Then press Generate Chart.")}</p>
+	<h3>{L("Candle size")}</h3>
 	<div>
-		<label for="candle-size">Candle size</label>
+		<label for="candle-size">{L("Candle size")}</label>
 		<select
 			id="candle-size"
 			name="candle-size"
@@ -489,14 +488,14 @@
 			{#each candleSizes as item}
 				{@const note = candleOptionNote(item.key, dataSource)}
 				<option value={item.key} disabled={note !== null}>
-					{item.label}{note ? ` (${note})` : ''}
+					{L(item.label)}{note ? ` (${L(note)})` : ''}
 				</option>
 			{/each}
 		</select>
 	</div>
-	<h3>Show last</h3>
+	<h3>{L("Show last")}</h3>
 	<div>
-		<label for="show-last">Show last</label>
+		<label for="show-last">{L("Show last")}</label>
 		<select
 			id="show-last"
 			name="show-last"
@@ -505,13 +504,13 @@
 			onchange={onShowLastChange}
 		>
 			{#each showLastOptions as item}
-				<option value={item.key}>{item.label}</option>
+				<option value={item.key}>{L(item.label)}</option>
 			{/each}
 		</select>
 	</div>
-	<h3>Date range</h3>
+	<h3>{L("Date range")}</h3>
 	<div>
-		<label for="chart-start">Start date and time</label>
+		<label for="chart-start">{L("Start date and time")}</label>
 		<input
 			id="chart-start"
 			name="chart-start"
@@ -526,7 +525,7 @@
 		/>
 	</div>
 	<div>
-		<label for="chart-end">End date and time</label>
+		<label for="chart-end">{L("End date and time")}</label>
 		<input
 			id="chart-end"
 			name="chart-end"
@@ -540,16 +539,13 @@
 			}}
 		/>
 	</div>
-	<button type="submit">Generate Chart</button>
+	<button type="submit">{L("Generate Chart")}</button>
 
-	<h3 id="indicators-heading">Indicators</h3>
-	<p>
-		Check indicators to add them. Each can have its own instrument. Tab to Play all or Play price
-		only. Arrow keys move in the chart.
-	</p>
+	<h3 id="indicators-heading">{L("Indicators")}</h3>
+	<p>{L("Check indicators to add them. Each can have its own instrument. Tab to Play all or Play price only. Arrow keys move in the chart.")}</p>
 
 	<fieldset>
-		<legend>Overlays</legend>
+		<legend>{L("Overlays")}</legend>
 		{#each overlayIndicators as indicator}
 			<div>
 				<input
@@ -558,13 +554,13 @@
 					checked={checked.includes(indicator.value)}
 					onchange={(event) => toggleIndicator(indicator, event)}
 				/>
-				<label for={`indicator-${indicator.value}`}>{indicator.label}</label>
+				<label for={`indicator-${indicator.value}`}>{L(indicator.label)}</label>
 			</div>
 		{/each}
 	</fieldset>
 
 	<fieldset>
-		<legend>Oscillators</legend>
+		<legend>{L("Oscillators")}</legend>
 		{#each oscillatorIndicators as indicator}
 			<div>
 				<input
@@ -573,14 +569,14 @@
 					checked={checked.includes(indicator.value)}
 					onchange={(event) => toggleIndicator(indicator, event)}
 				/>
-				<label for={`indicator-${indicator.value}`}>{indicator.label}</label>
+				<label for={`indicator-${indicator.value}`}>{L(indicator.label)}</label>
 			</div>
 		{/each}
 	</fieldset>
 
-	<h3>Sonification</h3>
+	<h3>{L("Sonification")}</h3>
 	<div>
-		<label for="instrument-price">Price instrument</label>
+		<label for="instrument-price">{L("Price instrument")}</label>
 		<select
 			id="instrument-price"
 			value={priceInstrument}
@@ -590,20 +586,20 @@
 			}}
 		>
 			{#each sonificationInstruments as name}
-				<option value={name}>{name}</option>
+				<option value={name}>{L(name)}</option>
 			{/each}
 		</select>
 	</div>
 	{#each activeIndicators as indicator}
 		<div>
-			<label for={`instrument-${indicator.value}`}>{indicator.label} instrument</label>
+			<label for={`instrument-${indicator.value}`}>{L("{v0} instrument", { v0: L(indicator.label) })}</label>
 			<select
 				id={`instrument-${indicator.value}`}
 				value={indicator.instrument}
 				onchange={(event) => setIndicatorInstrument(indicator.value, event)}
 			>
 				{#each sonificationInstruments as name}
-					<option value={name}>{name}</option>
+					<option value={name}>{L(name)}</option>
 				{/each}
 			</select>
 			<input
@@ -612,34 +608,32 @@
 				checked={indicator.muted}
 				onchange={(event) => toggleMute(indicator.value, event)}
 			/>
-			<label for={`mute-${indicator.value}`}>Mute {indicator.label}</label>
+			<label for={`mute-${indicator.value}`}>{L("Mute {v0}", { v0: L(indicator.label) })}</label>
 		</div>
 	{/each}
 	<div>
-		<label for="duration">Duration</label>
+		<label for="duration">{L("Duration")}</label>
 		<select id="duration" bind:value={duration}>
 			{#each durations as item}
-				<option value={String(item.value)}>{item.label}</option>
+				<option value={String(item.value)}>{L(item.label)}</option>
 			{/each}
 		</select>
 	</div>
 	<div>
-		<label for="sonification-order">Order</label>
+		<label for="sonification-order">{L("Order")}</label>
 		<select id="sonification-order" bind:value={sonificationOrder}>
-			<option value="sequential">Sequential</option>
-			<option value="simultaneous">Simultaneous</option>
+			<option value="sequential">{L("Sequential")}</option>
+			<option value="simultaneous">{L("Simultaneous")}</option>
 		</select>
 	</div>
-	<button type="button" disabled={!chartIsLive(chart)} onclick={playAudio}>Play all</button>
-	<button type="button" disabled={!chartIsLive(chart)} onclick={() => stopAudio(true)}>
-		Stop
-	</button>
+	<button type="button" disabled={!chartIsLive(chart)} onclick={playAudio}>{L("Play all")}</button>
+	<button type="button" disabled={!chartIsLive(chart)} onclick={() => stopAudio(true)}>{L("Stop")}</button>
 	<button
 		type="button"
 		disabled={!chartIsLive(chart)}
 		onclick={() => playSeries('price', `${name} price`, priceInstrument)}
 	>
-		Play price only
+		{L("Play price only")}
 	</button>
 	{#each activeIndicators as indicator}
 		<button
@@ -647,31 +641,31 @@
 			disabled={!chartIsLive(chart) || indicator.muted}
 			onclick={() => playSeries(`ind-${indicator.value}`, indicator.label, indicator.instrument)}
 		>
-			Play {indicator.label} only
+			{L("Play {v0} only", { v0: L(indicator.label) })}
 		</button>
 	{/each}
 </form>
 
-<h3>Chart status</h3>
+<h3>{L("Chart status")}</h3>
 {#key statusMessage}
 	{#if statusMessage}
-		<p role="alert">{statusMessage}</p>
+		<p role="alert">{L(statusMessage)}</p>
 	{/if}
 {/key}
 {#if audioStatus}
-	<p aria-live="polite">{audioStatus}</p>
+	<p aria-live="polite">{L(audioStatus)}</p>
 {/if}
 {#if csvStatus}
-	<p aria-live="polite">{csvStatus}</p>
+	<p aria-live="polite">{L(csvStatus)}</p>
 {/if}
 {#if indicatorStatus}
-	<p role="alert">{indicatorStatus}</p>
+	<p role="alert">{L(indicatorStatus)}</p>
 {/if}
 {#if volumeAlert}
-	<p role="alert">{volumeAlert}</p>
+	<p role="alert">{L(volumeAlert)}</p>
 {/if}
 
-<h3>Price chart</h3>
+<h3>{L("Price chart")}</h3>
 {#key chartLoadId}
 	{#if chartOptions && candles.length > 0 && renderedType}
 		<Candlestick
@@ -688,14 +682,14 @@
 			bind:chart
 		/>
 	{:else}
-		<p>No data available for the selected parameters.</p>
+		<p>{L("No data available for the selected parameters.")}</p>
 	{/if}
 {/key}
 
 {#if dataSource === 'gecko' || renderedSource === 'gecko'}
 	<p>
 		<a href="https://www.geckoterminal.com/?utm_source=blind-bit-boyz&utm_medium=referral">
-			On-chain data provided by GeckoTerminal
+			{L("On-chain data provided by GeckoTerminal")}
 		</a>
 	</p>
 {/if}

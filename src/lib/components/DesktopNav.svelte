@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import { afterNavigate, beforeNavigate } from '$app/navigation';
 	import { page } from '$app/stores';
+	import { t } from '$lib/i18n/preferences.svelte';
 	import { navItems } from '$lib/utils/navManager';
 
 	let open = $state(false);
@@ -87,7 +88,7 @@
 
 <svelte:window onkeydown={onKeydown} onpointerdown={onPointerDown} />
 
-<nav class="site-nav" aria-label="Global">
+<nav class="site-nav" aria-label={t('nav.label')}>
 	<button
 		bind:this={buttonEl}
 		type="button"
@@ -96,10 +97,10 @@
 		aria-controls="global-nav-panel"
 		onclick={toggle}
 	>
-		Menu
+		{t('nav.menu')}
 	</button>
 	<ul id="global-nav-panel" bind:this={panelEl} class:is-open={open} inert={mobile && !open}>
-		{#each navItems as { name, url } (url)}
+		{#each navItems as { key, url } (url)}
 			<li>
 				{#if url === '/price-watch'}
 					<a
@@ -108,7 +109,7 @@
 						onclick={onPriceWatchClick}
 						onkeydown={onPriceWatchKeydown}
 					>
-						{name}
+						{t(key)}
 					</a>
 				{:else}
 					<a
@@ -116,7 +117,7 @@
 						aria-current={url === path ? 'page' : undefined}
 						onclick={() => (open = false)}
 					>
-						{name}
+						{t(key)}
 					</a>
 				{/if}
 			</li>
@@ -135,29 +136,33 @@
 		justify-content: center;
 		min-height: 2.75rem;
 		padding: 0.4rem 0.95rem;
-		border: 2px solid #d4af37;
-		border-radius: 0.375rem;
-		background: #000;
-		color: #f3f4f6;
+		border: 2px solid var(--separator-strong);
+		border-radius: var(--radius);
+		background: var(--surface);
+		color: var(--label);
 		font-family: inherit;
 		font-size: 0.95rem;
 		font-weight: 700;
 		line-height: 1.2;
 		cursor: pointer;
+		transition:
+			background-color var(--duration) var(--ease),
+			border-color var(--duration) var(--ease),
+			color var(--duration) var(--ease);
 	}
 
 	.menu-button:hover {
-		background: #1f2937;
-		color: #f0d78c;
+		background: var(--surface-2);
 	}
 
 	.menu-button[aria-expanded='true'] {
-		background: #d4af37;
-		color: #14120b;
+		background: var(--accent-fill);
+		border-color: var(--accent-fill);
+		color: var(--accent-fill-text);
 	}
 
 	.menu-button:focus-visible {
-		outline: 2px solid #e6c35c;
+		outline: 2px solid var(--focus);
 		outline-offset: 3px;
 	}
 
@@ -177,27 +182,60 @@
 		display: block;
 		max-height: min(70dvh, 24rem);
 		overflow: auto;
-		border-bottom: 1px solid #d4af37;
-		background: #000;
+		border-bottom: 1px solid var(--separator);
+		background: var(--header-bg);
+		backdrop-filter: saturate(1.2) blur(var(--header-blur));
+		-webkit-backdrop-filter: saturate(1.2) blur(var(--header-blur));
+		box-shadow: var(--shadow-soft);
+		animation: menu-in var(--duration) var(--ease) both;
+	}
+
+	@keyframes menu-in {
+		from {
+			opacity: 0;
+			transform: translateY(-0.4rem);
+		}
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+		ul.is-open {
+			background: var(--header-solid);
+			backdrop-filter: none;
+			-webkit-backdrop-filter: none;
+		}
+	}
+
+	:global(html.bbb-invert) ul.is-open {
+		background: var(--header-solid);
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
 	}
 
 	ul a,
 	ul a:visited {
 		display: block;
 		padding: 0.8rem 1.25rem;
-		color: #e6c35c;
+		color: var(--label);
 		font-weight: 700;
 		text-decoration: none;
 	}
 
 	ul a:hover,
 	ul a[aria-current='page'] {
-		background: rgb(212 175 55 / 0.12);
-		color: #f0d78c;
+		background: var(--accent-soft);
+		color: var(--label);
+	}
+
+	ul a[aria-current='page'] {
+		box-shadow: inset 3px 0 0 var(--accent);
 	}
 
 	ul a:focus-visible {
-		outline: 2px solid #e6c35c;
+		outline: 2px solid var(--focus);
 		outline-offset: -2px;
 	}
 
@@ -228,21 +266,32 @@
 			padding: 0;
 			border: 0;
 			background: transparent;
+			animation: none;
 		}
 
 		ul a,
 		ul a:visited {
 			padding: 0.35rem 0;
 			background: transparent;
-			color: #f3f4f6;
+			color: var(--label);
 			font-weight: 600;
 			white-space: nowrap;
+		}
+
+		ul a {
+			transition: color var(--duration) var(--ease);
 		}
 
 		ul a:hover,
 		ul a[aria-current='page'] {
 			background: transparent;
-			color: #e6c35c;
+			color: var(--link);
+			box-shadow: none;
+		}
+
+		ul a[aria-current='page'] {
+			text-decoration: underline;
+			text-underline-offset: 0.28em;
 		}
 
 		ul a:focus-visible {

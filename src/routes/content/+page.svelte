@@ -1,25 +1,27 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import { formatStringList } from '$lib/utils/common';
 	const { data } = $props();
 </script>
 
 <svelte:head>
-	<title>Content</title>
+	<title>{L("Content")}</title>
 </svelte:head>
 
 {#if data.content && data.content.length > 0}
-	<h1>Our Content</h1>
+	<h1>{L("Our Content")}</h1>
 	<ul>
 		{#each data.content as post}
 			<li>
-				<a href="/content/{post.slug}"><h2>{post.title}</h2></a>
-				<p>Published: {new Date(post.publishedAt).toString()}</p>
-				<p>By: {formatStringList(post.authors.map((author) => author.name))}</p>
-				<p>In: {formatStringList(post.categories.map((category) => category.title))}</p>
+				<a href="/content/{post.slug}"><h2>{L(post.title)}</h2></a>
+				<p>{L("Published: {v0}", { v0: L(new Date(post.publishedAt).toString()) })}</p>
+				<p>{L("By: {v0}", { v0: formatStringList(post.authors.map((author: { name: string }) => author.name)) })}</p>
+				<p>{L("In: {v0}", { v0: formatStringList(post.categories.map((category: { title: string }) => category.title)) })}</p>
 			</li>
 		{/each}
 	</ul>
 {:else}
-	<h1>Coming Soon!</h1>
-	<p>We are working hard to bring you the best content. Stay tuned for updates!</p>
+	<h1>{L("Coming Soon!")}</h1>
+	<p>{L("We are working hard to bring you the best content. Stay tuned for updates!")}</p>
 {/if}

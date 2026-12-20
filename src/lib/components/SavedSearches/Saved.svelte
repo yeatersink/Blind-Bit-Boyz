@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import { chains, getChainKeyByMoralisId, getChainNameByMoralisId } from '$lib/utils/chains';
 	import { dev } from '$app/environment';
 	import { onMount } from 'svelte';
@@ -32,7 +34,7 @@
 
 {#if savedSearchService.count > 0}
 	<fieldset class="bookmark-filter">
-		<legend>Show</legend>
+		<legend>{L("Show")}</legend>
 		<div class="bookmark-options">
 			{#each filters as filter (filter.value)}
 				<label class="bookmark-option">
@@ -43,7 +45,7 @@
 						checked={currentType === filter.value}
 						onchange={chooseFilter}
 					/>
-					<span>{filter.label}</span>
+					<span>{L(filter.label)}</span>
 				</label>
 			{/each}
 		</div>
@@ -64,18 +66,18 @@
 
 							<Trash address={search.address} chainId={search.chainId} />
 						</div>
-						<p>Address: {search.address}</p>
+						<p>{L("Address: {v0}", { v0: L(search.address) })}</p>
 						<wa-copy-button value={search.address}></wa-copy-button>
-						<p>Chain: {getChainNameByMoralisId(search.chainId) ?? search.chainId}</p>
+						<p>{L("Chain: {v0}", { v0: L(getChainNameByMoralisId(search.chainId) ?? search.chainId) })}</p>
 					</wa-card>
 				</li>
 			{/each}
 		</ul>
 	{:else}
-		<p>No saved searches found.</p>
+		<p>{L("No saved searches found.")}</p>
 	{/if}
 {:else}
-	<p id="bookmark-empty" tabindex="-1">You have no saved searches. Add a new search to get started.</p>
+	<p id="bookmark-empty" tabindex="-1">{L("You have no saved searches. Add a new search to get started.")}</p>
 {/if}
 
 <style>
@@ -89,7 +91,7 @@
 	.bookmark-filter legend {
 		margin: 0 0 0.35rem;
 		padding: 0;
-		color: #f3f4f6;
+		color: var(--label);
 		font-weight: 700;
 	}
 
@@ -108,7 +110,7 @@
 		width: auto;
 		min-height: 2.5rem;
 		margin: 0;
-		color: #f3f4f6;
+		color: var(--label);
 	}
 
 	.bookmark-option input {
@@ -118,21 +120,21 @@
 		height: 1.15rem;
 		margin: 0;
 		appearance: auto;
-		accent-color: #d4af37;
+		accent-color: var(--accent);
 	}
 
 	.bookmark-option span {
 		margin-inline-start: 0.35rem;
-		color: #f3f4f6;
+		color: var(--label);
 	}
 
 	.bookmark-option input:focus-visible {
-		outline: 2px solid #e6c35c;
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 
 	#bookmark-empty:focus {
-		outline: 2px solid #e6c35c;
+		outline: 2px solid var(--focus);
 		outline-offset: 2px;
 	}
 </style>

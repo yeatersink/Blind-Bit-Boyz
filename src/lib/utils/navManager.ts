@@ -1,10 +1,10 @@
-export const navItems: { name: string; url: string }[] = [
-	{ name: 'Home Page', url: '/' },
-	{ name: 'Official Links', url: '/official-links' },
-	{ name: 'Tools', url: '/tools' },
-	{ name: 'Blind Bit Boys Price Watch Bot', url: '/price-watch' },
-	{ name: 'Token Search and Analysis', url: '/search' },
-	{ name: 'Instructions', url: '/instructions' },
+export const navItems: { key: string; url: string }[] = [
+	{ key: 'nav.home', url: '/' },
+	{ key: 'nav.links', url: '/official-links' },
+	{ key: 'nav.tools', url: '/tools' },
+	{ key: 'nav.priceWatch', url: '/price-watch' },
+	{ key: 'nav.search', url: '/search' },
+	{ key: 'nav.instructions', url: '/instructions' },
 	// { name: 'Blockchain and Exchanges', url: '/block_chain' },
 	// { name: 'Digital Wallets', url: '/wallet' },
 	// { name: 'How to Get Started with Crypto', url: '/tools' },

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
     import { goto } from '$app/navigation';
     import { request, gql } from 'graphql-request';
     import { writable } from 'svelte/store';
@@ -62,7 +64,7 @@
 // Video Element Variables 
 
   let videoElement: HTMLVideoElement;
-  let isPlaying = false;
+  let isPlaying = $state(false);
 
   function togglePlay() {
     if (videoElement) {
@@ -321,6 +323,14 @@ url: `${pair.id}?dataProvider=${currentDataProvider}`,
     }
     }
 
+    function resultHref(result: resultType): string {
+        const chain = result.chainId || (currentDataProvider === 'pulse' ? 'pulse' : currentBlockchain);
+        if (result.pairedToken?.pairAddress) {
+            return `/pair/${result.pairedToken.pairAddress}?chain=${encodeURIComponent(chain)}`;
+        }
+        return `/token/${result.address}?chain=${encodeURIComponent(chain === 'pls' ? 'pulse' : chain)}`;
+    }
+
     function sortResults() {
         if (results.length < 2) {
             return;
@@ -372,89 +382,85 @@ url: `${pair.id}?dataProvider=${currentDataProvider}`,
 
 </script>
     <svelte:head>
-    <title>Search for a Coin.</title>
+    <title>{L("Search for a Coin.")}</title>
 </svelte:head>
 
-// Section 1<section class="bg-gray-800 text-center">
-    <h1 class="mb-4 text-3xl font-bold uppercase text-gold-500">
-      Welcome to the Token Search and Analysis Page
+<section>
+    <h1>
+      {L("Welcome to the Token Search and Analysis Page")}
     </h1>
-    <nav>
-      <h2>Contents</h2>
+    <nav aria-label={L("Contents")}>
+      <h2>{L("Contents")}</h2>
       <ul>
-        <li><a href="#introduction">What is a token?</a></li>
-        <li><a href="#how-to-provide">How to do Research on a Token</a></li>
-        <li><a href="#accessible-tools">Token Search Tool</a></li>
+        <li><a href="#introduction">{L("What is a token?")}</a></li>
+        <li><a href="#how-to-provide">{L("How to do Research on a Token")}</a></li>
+        <li><a href="#accessible-tools">{L("Token Search Tool")}</a></li>
       </ul>
     </nav>
   </section>
   
-  <section class="bg-gray-800 text-center" id="introduction">
-    <h2>Introduction to Token Search and Analysis...</h2>
-    <p>This section will contain information about researching a token, and offer some insight on Technical Analysis.</p>
+  <section id="introduction">
+    <h2>{L("Introduction to Token Search and Analysis...")}</h2>
+    <p>{L("This section will contain information about researching a token, and offer some insight on Technical Analysis.")}</p>
   </section>
   
   <div class="flex flex-col md:flex-row max-w-6xl mx-auto px-4 pt-20">
     <div class="md:w-1/2 mt-8 md:mt-0">
       <img
         src="best_bit_pool.png"
-        alt="Image is of a bitcoin man, swimming in a pool of cash."
+        alt={L("Image is of a bitcoin man, swimming in a pool of cash.")}
         class="w-full h-auto object-cover sticky top-20"
       />
     </div>
   </div>
   
-// Section 2
-<section class="bg-gray-800 px-6 py-16 text-center">
+<section>
     <section id="how-to-provide">
-        <h1>How to Search for a Token</h1>
+        <h2>{L("How to Search for a Token")}</h2>
 
-        <p>Here's a brief list of instructions on how to search for a token using this tool:</p>
+        <p>{L("Here's a brief list of instructions on how to search for a token using this tool:")}</p>
         
         <ol>
-            <li>1. Connect Choose which data provider. You can currently choose DEX Screener, or Pulse X </li>
+            <li>{L("1. Connect Choose which data provider. You can currently choose DEX Screener, or Pulse X")} </li>
         
-            <li>2. Select if you want to search for a Token or a Pool.</li>
+            <li>{L("2. Select if you want to search for a Token or a Pool.")}</li>
         
-            <li>3. Type the Name, tikker, or the contract address of the token you want to search for.</li>
+            <li>{L("3. Type the Name, tikker, or the contract address of the token you want to search for.")}</li>
         
-            <li>4. The results will load...It may take a few seconds, but they will eventually get there.  You can click on the Token that you are looking for to get the data pertaining to that token.</li>
-            <li>5. Once the Results have populated, you can click on the Token that you are searching for to get the data pertaining to that token.</li>
+            <li>{L("4. The results will load...It may take a few seconds, but they will eventually get there. You can click on the Token that you are looking for to get the data pertaining to that token.")}</li>
+            <li>{L("5. Once the Results have populated, you can click on the Token that you are searching for to get the data pertaining to that token.")}</li>
         
         
         </ol>
 
-<p style="margin-bottom: 0.50in;">Make sure to do thorough research and understand the risks involved before purchasing a token! For more information, check out our video below:</p> 
+<p style="margin-bottom: 0.50in;">{L("Make sure to do thorough research and understand the risks involved before purchasing a token! For more information, check out our video below:")}</p> 
     </section>
-// Video Container
-
 <div class="video-container">
     <video bind:this={videoElement}>
       <source src="test.MP4" type="video/mp4" />
-      <track kind="captions" src="captions.VTT" srclang="en" label="English" default />
-      Your browser does not support the video tag.
+      <track kind="captions" src="captions.VTT" srclang="en" label={L("English")} default />
+      {L("Your browser does not support the video tag.")}
     </video>
   </div>
   
   <div class="controls">
-    <button onclick={rewind}>⏪</button>
-    <button onclick={togglePlay}>
+    <button type="button" onclick={rewind}>{L("Rewind")}</button>
+    <button type="button" onclick={togglePlay}>
       {#if isPlaying}
-        ⏸️
+        {L("Pause")}
       {:else}
-        ▶️
+        {L("Play")}
       {/if}
     </button>
-    <button onclick={fastForward}>⏩</button>
+    <button type="button" onclick={fastForward}>{L("Fast forward")}</button>
   </div>
   
   <style>
     .video-container {
-      width: 576px;
-      height: 480px;
+      width: min(36rem, 100%);
       margin: 0 auto;
-      border: 32px solid silver;
-      box-sizing: content-box;
+      border: 1px solid var(--separator-strong);
+      box-sizing: border-box;
     }
   
     video {
@@ -472,33 +478,28 @@ url: `${pair.id}?dataProvider=${currentDataProvider}`,
     }
   
     button {
+      min-height: 2.75rem;
       padding: 10px 20px;
-      background-color: silver;
-      color: black;
-      border: none;
+      background-color: var(--accent-fill);
+      color: var(--accent-fill-text);
+      border: 2px solid var(--accent-fill);
+      border-radius: var(--radius);
       cursor: pointer;
       margin: 0 5px;
-      font-size: 18px;
-      transition: background-color 0.3s, color 0.3s;
-    }
-  
-    button:hover, button:active {
-      background-color: white;
-      color: gold;
+      font-size: 1rem;
     }
   </style>
   
     </section>
 
-    // Section 4
-<section class="bg-gray-800 px-6 py-16 text-center">
+<section>
     <section id="accessible-tools">
-        <h2>Token Search:</h2>
+        <h2>{L("Token Search:")}</h2>
 
-    <p >We have been working diligently with developers to make sure that their sites and tools  are accessible. As we work with them, we will share them here.As of right now, none are available.  This is why we are attempting to build one here.</p>
+    <p >{L("We have been working diligently with developers to make sure that their sites and tools are accessible. As we work with them, we will share them here.As of right now, none are available. This is why we are attempting to build one here.")}</p>
     </section>
-    <section class="bg-gray-800 px-6 py-16 text-center">
-        <h1 class="mb-4 text-3xl font-bold uppercase text-gold-500">Coin Search</h1>
+    <section>
+        <h2>{L("Coin Search")}</h2>
         <form
             class="flex flex-col items-center gap-4 text-left"
             onsubmit={(event) => {
@@ -507,76 +508,73 @@ url: `${pair.id}?dataProvider=${currentDataProvider}`,
             }}
         >
             <div class="flex flex-col items-center gap-2">
-                <label for="provider">Choose Your Data Provider</label>
+                <label for="provider">{L("Choose Your Data Provider")}</label>
                 <select
                     id="provider"
-                    class="rounded-md border border-gray-600 bg-gray-800 px-4 py-2 text-gray-200 hover:border-gray-400 focus:border-gold-500 focus:ring-1 focus:ring-gold-500"
+                    class="rounded-md px-4 py-2"
                     bind:value={currentDataProvider}
                 >
                     {#each Object.keys(dataProvidersList) as provider}
-                        <option value={provider}>{dataProvidersList[provider].name}</option>
+                        <option value={provider}>{L(dataProvidersList[provider].name)}</option>
                     {/each}
                 </select>
             </div>
     
             <div class="flex flex-col items-center gap-2">
-                <label for="blockchain">Choose Which Block Chain You Want to Search</label>
+                <label for="blockchain">{L("Choose Which Block Chain You Want to Search")}</label>
                 <select
                     id="blockchain"
-                    class="rounded-md border border-gray-600 bg-gray-800 px-4 py-2 text-gray-200 hover:border-gray-400 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="rounded-md px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
                     bind:value={currentBlockchain}
                     disabled={currentDataProvider !== 'dexscreener'}
                 >
                     {#each blockchainList as blockchain}
-                        <option value={blockchain.value}>{blockchain.name}</option>
+                        <option value={blockchain.value}>{L(blockchain.name)}</option>
                     {/each}
                 </select>
             </div>
     
             <div class="flex flex-col items-center gap-2">
-                <label for="searchtype">What would you like to search for?</label>
+                <label for="searchtype">{L("What would you like to search for?")}</label>
                 <select
                     id="searchtype"
-                    class="rounded-md border border-gray-600 bg-gray-800 px-4 py-2 text-gray-200 hover:border-gray-400 focus:border-gold-500 focus:ring-1 focus:ring-gold-500 disabled:cursor-not-allowed disabled:opacity-50"
+                    class="rounded-md px-4 py-2 disabled:cursor-not-allowed disabled:opacity-50"
                     bind:value={currentSearchType}
                     disabled={dataProvidersList[currentDataProvider]?.searchType !== 'both'}
                 >
-                    <option value="token">Token</option>
-                    <option value="pair">Pair</option>
+                    <option value="token">{L("Token")}</option>
+                    <option value="pair">{L("Pair")}</option>
                 </select>
             </div>
     
             <div class="flex flex-col items-center gap-2">
-                <label for="search">Search Cryptocurrencies</label>
+                <label for="search">{L("Search Cryptocurrencies")}</label>
                 <div class="flex flex-col items-center">
                     <input
                         id="search"
-                        class="rounded-md border border-gray-600 bg-gray-800 px-4 py-2 text-gray-200 hover:border-gray-400 focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500"
+                        class="rounded-md px-4 py-2"
                         type="search"
                         bind:value={query}
                         aria-describedby="search-help"
                     />
-                    <p id="search-help" class="text-sm text-gray-400">
-                        You can search by name, symbol, or contract address
+                    <p id="search-help">
+                        {L("You can search by name, symbol, or contract address")}
                     </p>
                 </div>
             </div>
-            <button
-                class="rounded-md bg-gold-500 px-6 py-2 text-black hover:bg-gold-600 focus:ring-2 focus:ring-gold-500"
-                type="submit">Search</button
-            >
+            <button type="submit">{L("Search")}</button>
         </form>
     </section>
     
     <div class="p-6">
         <div role="status" aria-live="polite">
             {#if status == 'loading'}
-                <p class="sr-only">Loading...</p>
-                <span class="fa-solid fa-spinner fa-spin text-gold-500" aria-hidden="true"></span>
+                <p class="sr-only">{L("Loading...")}</p>
+                <span class="fa-solid fa-spinner fa-spin" aria-hidden="true"></span>
             {:else if status == 'error'}
-                <p class="text-red-500" role="alert">An error occurred while fetching the data</p>
+                <p class="text-red-500" role="alert">{L("An error occurred while fetching the data")}</p>
             {:else if status == 'done'}
-                <h2 class="mb-4 text-2xl font-semibold text-gray-100">Results: {results.length}</h2>
+                <h2>{L("Results: {v0}", { v0: L(results.length) })}</h2>
             {/if}
         </div>
     
@@ -584,46 +582,41 @@ url: `${pair.id}?dataProvider=${currentDataProvider}`,
             <section class="flex flex-col gap-4">
                 {#if results.length > 0}
                     <div>
-                        <label for="sorting">Sort by:</label>
+                        <label for="sorting">{L("Sort by:")}</label>
                         <select
                             id="sorting"
-                            class="rounded-md border border-gray-600 bg-gray-800 px-4 py-2 text-gray-200 hover:border-gray-400 focus:border-gold-500 focus:ring-1 focus:ring-gold-500"
+                            class="rounded-md px-4 py-2"
                             bind:value={currentSortingOption}
                             onchange={sortResults}
                         >
                             {#each sortingOptions as option}
-                                <option value={option.value}>{option.name}</option>
+                                <option value={option.value}>{L(option.name)}</option>
                             {/each}
                         </select>
                     </div>
-                    <div role="separator" class="border-t border-gray-600"></div>
+                    <hr />
                     <ul class="flex flex-col gap-2 sm:grid sm:grid-cols-2 sm:gap-4">
                         {#each results as result}
-                            <li class="rounded-md bg-gray-800 p-4">
-                                <a
-                                    class="visited:text-gold-400 hover:text-gold-500 focus:text-gold-500 focus:outline-none focus:ring-2 focus:ring-gold-500"
-                                    href={`/coins/${result.url}`}
-                                    target="_blank"
-                                >
+                            <li>
+                                <a href={resultHref(result)}>
                                     <h3 class="text-xl font-semibold">
-                                        {result.name}: {result.price ? '$' + result.price : 'Price not available'}
+                                        {result.name}: {result.price ? '$' + result.price : L('Price not available')}
                                     </h3>
                                 </a>
-                                <p>{result.symbol}</p>
+                                <p>{L(result.symbol)}</p>
                                 <div class="flex items-center justify-between">
-                                    <p>{result.address}</p>
+                                    <p>{L(result.address)}</p>
                                     <button
-                                        class="rounded-md bg-gold-500 px-6 py-2 text-black hover:bg-gold-600 focus:ring-2 focus:ring-gold-500"
+                                        type="button"
                                         onclick={() => navigator.clipboard.writeText(result.address)}
-                                        aria-label={`Copy ${result.name} address`}
-                                        ><span class="fa-solid fa-copy"></span></button
-                                    >
+                                        aria-label={L("Copy {v0} address", { v0: result.name })}
+                                    ><span class="fa-solid fa-copy" aria-hidden="true"></span></button>
                                 </div>
                             </li>
                         {/each}
                     </ul>
                 {:else}
-                    <p>No results found</p>
+                    <p>{L("No results found")}</p>
                 {/if}
             </section>
         {/if}

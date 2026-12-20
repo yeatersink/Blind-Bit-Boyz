@@ -1,23 +1,16 @@
 <script lang="ts">
-	import { page } from '$app/state';
-	import { learnPhoto } from '$lib/story/chapters';
+	import { t } from '$lib/i18n/preferences.svelte';
 
 	let { children } = $props();
-
-	const photo = $derived(learnPhoto(page.url.pathname.match(/^\/learn\/([^/]+)\/?$/)?.[1]));
 </script>
 
-<div
-	class="learn-stage"
-	class:learn-photo={photo !== null}
-	style:--learn-photo={photo ? `url('${photo}')` : undefined}
->
+<div class="learn-stage">
 	<div class="learn-shell">
-		<nav aria-label="Learn">
+		<nav class="learn-nav" aria-label={t('learn.nav')}>
 			<ul>
-				<li><a class="story-link" href="/">Home</a></li>
-				<li><a class="story-link" href="/learn">Learn</a></li>
-				<li><a class="story-link" href="/search">Search</a></li>
+				<li><a class="story-link" href="/">{t('learn.home')}</a></li>
+				<li><a class="story-link" href="/learn">{t('learn.nav')}</a></li>
+				<li><a class="story-link" href="/search">{t('learn.search')}</a></li>
 			</ul>
 		</nav>
 		{@render children()}

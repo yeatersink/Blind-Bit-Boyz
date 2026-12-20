@@ -1188,6 +1188,7 @@
   "ui.instructions": "Instructions",
   "ui.official-links": "Official Links",
   "ui.data-source": "Data source {source}.",
+  "ui.data-source-label": "Data source",
   "ui.gecko-terminal": "Gecko Terminal",
   "ui.moralis": "Moralis",
   "ui.name-symbol-or-contract-address": "Name, symbol, or contract address",

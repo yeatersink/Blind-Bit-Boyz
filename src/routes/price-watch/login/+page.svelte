@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import { onMount, tick } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/stores';
@@ -266,21 +268,18 @@
 </script>
 
 <svelte:head>
-	<title>Log in — Blind Bit Boys Price Watch Bot</title>
+	<title>{L("Log in — Blind Bit Boys Price Watch Bot")}</title>
 	<meta
 		name="description"
-		content="Log in to the Blind Bit Boys Price Watch Bot with your Telegram account."
+		content={L("Log in to the Blind Bit Boys Price Watch Bot with your Telegram account.")}
 	/>
 </svelte:head>
 
 <div class="learn-shell pw">
-	<h1>Log in</h1>
-	<p>
-		An account is your Telegram identity. Notifications will not arrive until you open the Blind Bit
-		Boys bot and press Start.
-	</p>
+	<h1>{L("Log in")}</h1>
+	<p>{L("An account is your Telegram identity. Notifications will not arrive until you open the Blind Bit Boys bot and press Start.")}</p>
 
-	<h2>How to sign in</h2>
+	<h2>{L("How to sign in")}</h2>
 	<ol>
 		<li>
 			{#if data.botUsername}
@@ -290,50 +289,37 @@
 				Open Telegram and search for Blind Bit Boys. Press Start once you open the bot.
 			{/if}
 		</li>
-		<li>
-			Get your Telegram chat ID. Message @userinfobot, or any bot that replies with your numeric ID.
-			Copy the number it sends you. That number is your chat ID. It is digits only.
-		</li>
-		<li>
-			Use the Log in form below. Enter your chat ID, choose Send code, then enter the 6-digit code
-			Telegram sends to that chat. If you do not have an account yet, use Create account the same
-			way.
-		</li>
+		<li>{L("Get your Telegram chat ID. Message @userinfobot, or any bot that replies with your numeric ID. Copy the number it sends you. That number is your chat ID. It is digits only.")}</li>
+		<li>{L("Use the Log in form below. Enter your chat ID, choose Send code, then enter the 6-digit code Telegram sends to that chat. If you do not have an account yet, use Create account the same way.")}</li>
 	</ol>
-	<p>
-		This entire process uses ordinary form fields and works with screen readers, including JAWS,
-		NVDA, VoiceOver, and others.
-	</p>
+	<p>{L("This entire process uses ordinary form fields and works with screen readers, including JAWS, NVDA, VoiceOver, and others.")}</p>
 
-	<h2>Accessible Telegram clients</h2>
+	<h2>{L("Accessible Telegram clients")}</h2>
 	<ul>
-		<li>On Windows, Unigram is an accessible version of Telegram.</li>
-		<li>
-			On iOS, the official Telegram app is relatively accessible and works great with VoiceOver for
-			this method of monitoring prices.
-		</li>
+		<li>{L("On Windows, Unigram is an accessible version of Telegram.")}</li>
+		<li>{L("On iOS, the official Telegram app is relatively accessible and works great with VoiceOver for this method of monitoring prices.")}</li>
 	</ul>
 
 	<noscript>
-		<p>This page needs JavaScript to sign in.</p>
+		<p>{L("This page needs JavaScript to sign in.")}</p>
 	</noscript>
 
 	{#if checking}
-		<p role="status">Checking your session.</p>
+		<p role="status">{L("Checking your session.")}</p>
 	{/if}
 	{#if expiredNotice && !checking}
-		<p role="status">Your session ended. Sign in again.</p>
+		<p role="status">{L("Your session ended. Sign in again.")}</p>
 	{/if}
 	{#if sessionNote && !checking}
-		<p role="status">{sessionNote}</p>
+		<p role="status">{L(sessionNote)}</p>
 	{/if}
 
 	<div id="screen-reader-login" hidden={checking}>
-		<h2>Log in with your chat ID</h2>
-		<p id="reader-start">Open the Blind Bit Boys bot and press Start before you request a code.</p>
+		<h2>{L("Log in with your chat ID")}</h2>
+		<p id="reader-start">{L("Open the Blind Bit Boys bot and press Start before you request a code.")}</p>
 		<form id="login-form" novalidate onsubmit={submitLogin} onkeydown={blockEscape}>
 			<div class="field">
-				<label for="login-chat-id">Telegram chat id</label>
+				<label for="login-chat-id">{L("Telegram chat id")}</label>
 				<input
 					id="login-chat-id"
 					type="text"
@@ -348,9 +334,9 @@
 					}}
 				/>
 			</div>
-			<button type="submit" value="send" disabled={sending}>Send code.</button>
+			<button type="submit" value="send" disabled={sending}>{L("Send code.")}</button>
 			<div class="field">
-				<label for="login-code">6-digit code</label>
+				<label for="login-code">{L("6-digit code")}</label>
 				<input
 					id="login-code"
 					type="text"
@@ -365,10 +351,10 @@
 					}}
 				/>
 			</div>
-			<button type="submit" value="login" disabled={loggingIn}>Log in.</button>
+			<button type="submit" value="login" disabled={loggingIn}>{L("Log in.")}</button>
 		</form>
 		{#if loginStatus}
-			<p id="login-status" role="status" tabindex="-1">{loginStatus}</p>
+			<p id="login-status" role="status" tabindex="-1">{L(loginStatus)}</p>
 		{/if}
 		<button
 			type="button"
@@ -376,7 +362,7 @@
 			aria-controls="create-account"
 			onclick={toggleCreate}
 		>
-			Create account
+			{L("Create account")}
 		</button>
 		<form
 			id="create-account"
@@ -386,7 +372,7 @@
 			onkeydown={blockEscape}
 		>
 			<div class="field">
-				<label for="create-chat-id">Telegram chat id</label>
+				<label for="create-chat-id">{L("Telegram chat id")}</label>
 				<input
 					id="create-chat-id"
 					type="text"
@@ -401,9 +387,9 @@
 					}}
 				/>
 			</div>
-			<button type="submit" value="send" disabled={createSending}>Send code.</button>
+			<button type="submit" value="send" disabled={createSending}>{L("Send code.")}</button>
 			<div class="field">
-				<label for="create-code">6-digit code</label>
+				<label for="create-code">{L("6-digit code")}</label>
 				<input
 					id="create-code"
 					type="text"
@@ -418,15 +404,15 @@
 					}}
 				/>
 			</div>
-			<button type="submit" value="create" disabled={creating}>Create account</button>
+			<button type="submit" value="create" disabled={creating}>{L("Create account")}</button>
 		</form>
 		{#if createStatus}
-			<p id="create-status" role="status" tabindex="-1">{createStatus}</p>
+			<p id="create-status" role="status" tabindex="-1">{L(createStatus)}</p>
 		{/if}
 	</div>
 
 	{#if loginError}
-		<p id="login-error" role="alert" tabindex="-1">{loginError}</p>
+		<p id="login-error" role="alert" tabindex="-1">{L(loginError)}</p>
 	{/if}
 </div>
 
@@ -464,7 +450,7 @@
 
 	.pw button:focus-visible,
 	.pw input:focus-visible {
-		outline: 2px solid #fff;
+		outline: 2px solid var(--focus);
 		outline-offset: 3px;
 	}
 

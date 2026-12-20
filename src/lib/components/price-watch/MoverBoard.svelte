@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import { tick, untrack } from 'svelte';
 	import { formatCryptoPrice } from '$lib/utils/formatting.svelte';
 	import {
@@ -17,6 +19,7 @@
 		windows: readonly WindowChoice[];
 		initialWindow: string;
 		chainId: string;
+		source: string;
 		loadRows: (window: string, chainId: string) => Promise<RankingRow[]>;
 		scheduleChoices: readonly ScheduleChoice[];
 		scheduleSeconds: number;
@@ -36,6 +39,7 @@
 		windows,
 		initialWindow,
 		chainId,
+		source,
 		loadRows,
 		scheduleChoices,
 		scheduleSeconds,
@@ -73,7 +77,8 @@
 		const isOpen = open;
 		const currentView = view ?? initialWindow;
 		const currentChain = chainId;
-		if (!isOpen) return;
+		const currentSource = source;
+		if (!isOpen || !currentSource) return;
 		let ticket = 0;
 		let active = true;
 		let timer: ReturnType<typeof setInterval> | null = null;
@@ -126,13 +131,14 @@
 
 	function nextDueText(): string {
 		const everySeconds = scheduleSeconds;
-		if (everySeconds <= 0) return `No ${scheduleName} message is scheduled.`;
-		if (!lastSent) return `The next ${scheduleName} message is due on the bot's next check.`;
+		const name = L(scheduleName);
+		if (everySeconds <= 0) return L('No {name} message is scheduled.', { name });
+		if (!lastSent) return L("The next {name} message is due on the bot's next check.", { name });
 		const last = Date.parse(lastSent);
-		if (!Number.isFinite(last)) return `The next ${scheduleName} message is due on the bot's next check.`;
+		if (!Number.isFinite(last)) return L("The next {name} message is due on the bot's next check.", { name });
 		const due = last + everySeconds * 1000;
-		if (due <= Date.now()) return `The next ${scheduleName} message is due now.`;
-		return `The next ${scheduleName} message is due ${sentText(new Date(due).toISOString())}.`;
+		if (due <= Date.now()) return L('The next {name} message is due now.', { name });
+		return L('The next {name} message is due {when}.', { name, when: sentText(new Date(due).toISOString()) });
 	}
 
 	function usdText(value: string): string {
@@ -154,14 +160,16 @@
 	}
 
 	function percentText(value: number | null): string {
-		if (value === null || !Number.isFinite(value)) return 'Percent change: not available.';
-		const amount = new Intl.NumberFormat('en-US', { maximumSignificantDigits: 8 }).format(value);
-		return `Percent change: ${amount}%.`;
+		if (value === null || !Number.isFinite(value)) return L('Percent change: not available.');
+		const amount = new Intl.NumberFormat(undefined, { maximumSignificantDigits: 8 }).format(value);
+		return L('Percent change: {amount}%.', { amount });
 	}
 
 	function fieldText(label: string, value: string): string {
 		const text = value.trim();
-		return text ? `${label}: ${text}` : `${label}: not available.`;
+		return text
+			? L('{label}: {value}', { label: L(label), value: text })
+			: L('{label}: not available.', { label: L(label) });
 	}
 
 	function rowId(row: RankingRow, index: number): string {
@@ -248,9 +256,7 @@
 			aria-expanded={open}
 			aria-controls="{boardId}-panel"
 			onclick={toggle}
-		>
-			{title}
-		</button>
+		>{L(title)}</button>
 	</h3>
 	<div
 		id="{boardId}-panel"
@@ -260,57 +266,55 @@
 		hidden={!open}
 	>
 		<div class="field">
-			<label for="{boardId}-view">View</label>
+			<label for="{boardId}-view">{L("View")}</label>
 			<select id="{boardId}-view" value={view ?? initialWindow} onchange={chooseView}>
 				{#each windows as choice (choice.value)}
-					<option value={choice.value}>{choice.label}</option>
+					<option value={choice.value}>{L(choice.label)}</option>
 				{/each}
 			</select>
 		</div>
 		{#if loadError}
-			<p id="{boardId}-error" role="alert" tabindex="-1">{loadError}</p>
+			<p id="{boardId}-error" role="alert" tabindex="-1">{L(loadError)}</p>
 		{:else if rows === null}
-			<p role="status">Loading this view.</p>
+			<p role="status">{L("Loading this view.")}</p>
 		{:else if rows.length === 0}
-			<p>This view has no tokens yet.</p>
+			<p>{L("This view has no tokens yet.")}</p>
 		{:else}
 			{#if copyStatus}
-				<p id="{boardId}-copy-status" role="status" tabindex="-1" aria-live="polite">{copyStatus}</p>
+				<p id="{boardId}-copy-status" role="status" tabindex="-1" aria-live="polite">{L(copyStatus)}</p>
 			{/if}
 			<ol class="horse-list">
 				{#each rows as row, index (`${boardId}:${view}:${row.pair_address || row.id}:${index}`)}
 					<li class="wrap">
-						<h4 id={rowId(row, index)} tabindex="-1">
-							Rank {row.rank ?? index + 1}. {pairTitle(row)}
-						</h4>
+						<h4 id={rowId(row, index)} tabindex="-1">{L("Rank {v0}. {v1}", { v0: L(row.rank ?? index + 1), v1: L(pairTitle(row)) })}</h4>
 						<p>{fieldText('Symbol', row.symbol)}</p>
 						<p>{fieldText('Name', row.name)}</p>
 						{#if variant === 'volume'}
-							<p>Volume: {usdText(row.volume_usd)}</p>
+							<p>{L('Volume: {value}', { value: usdText(row.volume_usd) })}</p>
 						{:else}
 							<p>{percentText(row.price_change_pct)}</p>
 						{/if}
-						<p>Price: {usdText(row.price_usd)}</p>
-						<p>Liquidity: {usdText(row.liquidity_usd)}</p>
+						<p>{L('Price: {value}', { value: usdText(row.price_usd) })}</p>
+						<p>{L('Liquidity: {value}', { value: usdText(row.liquidity_usd) })}</p>
 						{#if row.token_address}
 							<p class="wrap">
-								Token contract: {row.token_address}
+								{L("Token contract: {v0}", { v0: L(row.token_address) })}
 								<button type="button" onclick={() => copyAddress('token contract', row)}>
-									Copy token contract<span class="sr-only"> for {pairTitle(row)}</span>
+									{L("Copy token contract")}<span class="sr-only"> {L("for {v0}", { v0: L(pairTitle(row)) })}</span>
 								</button>
 							</p>
 						{:else}
-							<p>Token contract: not available yet.</p>
+							<p>{L("Token contract: not available yet.")}</p>
 						{/if}
 						{#if row.pair_address}
 							<p class="wrap">
-								Pair address: {row.pair_address}
+								{L("Pair address: {v0}", { v0: L(row.pair_address) })}
 								<button type="button" onclick={() => copyAddress('pair address', row)}>
-									Copy pair address<span class="sr-only"> for {pairTitle(row)}</span>
+									{L("Copy pair address")}<span class="sr-only"> {L("for {v0}", { v0: L(pairTitle(row)) })}</span>
 								</button>
 							</p>
 							<button type="button" onclick={() => onWatch(row, rowId(row, index))}>
-								Watch this pair<span class="sr-only"> {pairTitle(row)}</span>
+								{L("Watch this pair")}<span class="sr-only"> {L(pairTitle(row))}</span>
 							</button>
 						{/if}
 					</li>
@@ -318,29 +322,29 @@
 			</ol>
 		{/if}
 		{#if updated && !loadError}
-			<p role="status" aria-atomic="true">Updated {updated}.</p>
+			<p role="status" aria-atomic="true">{L("Updated {v0}.", { v0: L(updated) })}</p>
 		{/if}
 		{#if lastSent}
-			<p>Last sent {sentText(lastSent)}.</p>
+			<p>{L('Last sent {time}.', { time: sentText(lastSent) })}</p>
 		{/if}
 		<p>{nextDueText()}</p>
 		<form novalidate onsubmit={saveSchedule}>
 			<div class="field">
-				<label for="{boardId}-every">How often {scheduleName} may send Telegram notifications</label>
+				<label for="{boardId}-every">{L("How often {v0} may send Telegram notifications", { v0: L(scheduleName) })}</label>
 				<select id="{boardId}-every" bind:value={every} aria-describedby="{boardId}-hint">
 					{#each scheduleChoices as choice (choice.value)}
-						<option value={choice.value}>{choice.label}</option>
+						<option value={choice.value}>{L(choice.label)}</option>
 					{/each}
 				</select>
-				<p id="{boardId}-hint">{scheduleHint}</p>
+				<p id="{boardId}-hint">{L(scheduleHint)}</p>
 			</div>
 			{#if saveError}
-				<p id="{boardId}-save-error" role="alert" tabindex="-1">{saveError}</p>
+				<p id="{boardId}-save-error" role="alert" tabindex="-1">{L(saveError)}</p>
 			{/if}
 			{#if saveStatus}
-				<p id="{boardId}-save-status" role="status" tabindex="-1">{saveStatus}</p>
+				<p id="{boardId}-save-status" role="status" tabindex="-1">{L(saveStatus)}</p>
 			{/if}
-			<button type="submit" disabled={saving}>Save</button>
+			<button type="submit" disabled={saving}>{L("Save")}</button>
 		</form>
 	</div>
 </div>
@@ -361,7 +365,7 @@
 		min-height: 2.75rem;
 		margin: 0;
 		padding: 0.55rem 1.1rem;
-		border: 2px dashed #14120b;
+		border: 2px dashed var(--accent-fill-text);
 		border-radius: 0.375rem;
 		font-weight: 400;
 		text-align: left;
@@ -417,7 +421,7 @@
 
 	button:focus-visible,
 	select:focus-visible {
-		outline: 2px solid #fff;
+		outline: 2px solid var(--focus);
 		outline-offset: 3px;
 	}
 

@@ -29,62 +29,80 @@ function applyModule(mod: unknown) {
 	}
 }
 
+function cssVar(name: string, fallback: string): string {
+	if (typeof window === 'undefined') return fallback;
+	const value = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+	return value || fallback;
+}
+
+function chartTheme() {
+	const bg = cssVar('--surface', '#1b1914');
+	const label = cssVar('--label', '#f4f0e6');
+	const quiet = cssVar('--label-2', '#d8d1c3');
+	const line = cssVar('--accent', '#d4af37');
+	const fill = cssVar('--accent-fill', '#d4af37');
+	const fillText = cssVar('--accent-fill-text', '#14120b');
+	const grid = cssVar('--separator-strong', '#374151');
+	return { bg, label, quiet, line, fill, fillText, grid };
+}
+
 if (typeof window !== 'undefined') {
+	const theme = chartTheme();
 	// datetime-local uses the browser's local clock. Keep axis labels on that same clock.
 	Highcharts.setOptions({
 		time: { useUTC: false },
 		chart: {
-			backgroundColor: '#111827',
-			style: { color: '#f3f4f6' }
+			backgroundColor: theme.bg,
+			style: { color: theme.label }
 		},
-		title: { style: { color: '#f3f4f6' } },
-		subtitle: { style: { color: '#d1d5db' } },
+		title: { style: { color: theme.label } },
+		subtitle: { style: { color: theme.quiet } },
 		xAxis: {
-			lineColor: '#d4af37',
-			tickColor: '#d4af37',
-			labels: { style: { color: '#f3f4f6' } }
+			lineColor: theme.line,
+			tickColor: theme.line,
+			labels: { style: { color: theme.label } }
 		},
 		yAxis: {
-			gridLineColor: '#374151',
-			labels: { style: { color: '#f3f4f6' } },
-			title: { style: { color: '#f3f4f6' } }
+			gridLineColor: theme.grid,
+			labels: { style: { color: theme.label } },
+			title: { style: { color: theme.label } }
 		},
 		legend: {
-			itemStyle: { color: '#f3f4f6' },
-			itemHoverStyle: { color: '#f0d78c' }
+			itemStyle: { color: theme.label },
+			itemHoverStyle: { color: theme.line }
 		},
 		tooltip: {
-			backgroundColor: '#1f2937',
-			borderColor: '#d4af37',
-			style: { color: '#f3f4f6' }
+			backgroundColor: theme.bg,
+			borderColor: theme.line,
+			style: { color: theme.label }
 		},
 		navigator: {
-			outlineColor: '#d4af37',
-			maskFill: 'rgba(212, 175, 55, 0.2)',
-			series: { color: '#e6c35c' }
+			outlineColor: theme.line,
+			maskFill: 'rgba(128, 128, 128, 0.2)',
+			series: { color: theme.line }
 		},
 		rangeSelector: {
-			labelStyle: { color: '#f3f4f6' },
-			inputStyle: { color: '#f3f4f6', backgroundColor: '#1f2937' },
+			labelStyle: { color: theme.label },
+			inputStyle: { color: theme.label, backgroundColor: theme.bg },
 			buttonTheme: {
-				fill: '#1f2937',
-				stroke: '#d4af37',
-				style: { color: '#f3f4f6' },
+				fill: theme.bg,
+				stroke: theme.line,
+				style: { color: theme.label },
 				states: {
-					hover: { fill: '#d4af37', style: { color: '#14120b' } },
-					select: { fill: '#d4af37', style: { color: '#14120b' } }
+					hover: { fill: theme.fill, style: { color: theme.fillText } },
+					select: { fill: theme.fill, style: { color: theme.fillText } }
 				}
 			}
 		},
 		plotOptions: {
-			series: { color: '#e6c35c' },
+			series: { color: theme.line },
 			candlestick: {
-				color: '#f3f4f6',
-				upColor: '#d4af37',
-				lineColor: '#f3f4f6',
-				upLineColor: '#f0d78c'
+				color: theme.label,
+				upColor: theme.fill,
+				lineColor: theme.label,
+				upLineColor: theme.line
 			},
-			ohlc: { color: '#f3f4f6', upColor: '#d4af37' }
+			ohlc: { color: theme.label, upColor: theme.fill }
 		}
 	});
 	applyModule(Exporting);
@@ -373,7 +391,7 @@ export function buildPriceChartOptions(args: {
 					}
 				: {}),
 			labels: {
-				style: { color: '#f3f4f6' },
+				style: { color: chartTheme().label },
 				formatter(this: Highcharts.AxisLabelsFormatterContextObject) {
 					const value = typeof this.value === 'number' ? this.value : Number(this.value);
 					return Number.isFinite(value) ? formatCryptoPrice(value) : String(this.value);
@@ -517,8 +535,8 @@ export function buildPriceChartOptions(args: {
 	return {
 		chart: {
 			height: 560,
-			backgroundColor: '#111827',
-			style: { color: '#f3f4f6' }
+			backgroundColor: chartTheme().bg,
+			style: { color: chartTheme().label }
 		},
 		time: { useUTC: false },
 		navigator: { enabled: true },
@@ -597,9 +615,9 @@ export function buildPriceChartOptions(args: {
 		subtitle: { text: `Price in ${args.currencyText} as of ${args.time}` },
 		xAxis: {
 			type: 'datetime',
-			lineColor: '#d4af37',
-			tickColor: '#d4af37',
-			labels: { style: { color: '#f3f4f6' } }
+			lineColor: chartTheme().line,
+			tickColor: chartTheme().line,
+			labels: { style: { color: chartTheme().label } }
 		},
 		yAxis,
 		tooltip: {

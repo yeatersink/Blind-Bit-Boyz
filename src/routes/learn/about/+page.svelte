@@ -1,57 +1,9 @@
 <script lang="ts">
 	import LearnArticle from '$lib/components/story/LearnArticle.svelte';
+	import Blocks from '$lib/i18n/Blocks.svelte';
+	import { learnProse } from '$lib/i18n/blocks';
 </script>
 
 <LearnArticle slug="about">
-	<p>
-		This site is educational. It is not a broker, not an exchange, and not financial advice. Nothing
-		here is an offer to buy or sell any asset. The story you came from is the map. This page is the
-		longer note on what Blind Bit Boys is for.
-	</p>
-
-	<h2>What this site is for</h2>
-	<ul>
-		<li>Draw awareness to crypto.</li>
-		<li>
-			Push accessibility and inclusivity, including people who use screen readers such as JAWS and NVDA.
-			Pages use real headings and real links so a heading list and the tab key can move through
-			them.
-		</li>
-		<li>
-			Introduce helpful tools so blind and low-vision users can inspect tokens and hear market data.
-		</li>
-	</ul>
-
-	<h2>Tools on this site</h2>
-	<p>
-		<a class="story-link" href="/search">Token search</a> finds a token or a pair. The next screen is
-		the token overview: name, addresses, and the pairs that trade it.
-	</p>
-	<p>
-		Technical analysis uses Highcharts on the token page and the pair page. Open a result from
-		search, then choose the Technical Analysis tab. That suite can sonify a chart, add indicators,
-		and export. There is no separate chart address. The homepage and these learn pages do not load
-		the charts, and they do not play sound.
-	</p>
-	<p>
-		Other tools we point people toward, including wallets and the exchanges this project tests, are
-		listed on <a class="story-link" href="/tools">Accessible tools</a>.
-	</p>
-
-	<h2>Price watch</h2>
-	<p>
-		The Blind Bit Boys Price Watch Bot watches tokens you choose and sends Telegram alerts when
-		price or liquidity moves past the limits you set.
-		<a class="story-link" href="/price-watch">Blind Bit Boys Price Watch Bot</a>.
-	</p>
-
-	<h2>Where to go next</h2>
-	<ul>
-		<li><a class="story-link" href="/search">Search tokens</a></li>
-		<li><a class="story-link" href="/tools">Accessible tools</a></li>
-		<li>
-			<a class="story-link" href="/price-watch">Blind Bit Boys Price Watch Bot</a>
-		</li>
-	</ul>
-	<p>Education and inclusion come first. Do your own research. We do not manage funds.</p>
+	<Blocks items={learnProse["about"]} />
 </LearnArticle>

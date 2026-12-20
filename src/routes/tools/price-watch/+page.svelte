@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import { onMount } from 'svelte';
 	import {
 		API_UNREACHABLE,
@@ -64,41 +66,41 @@
 </script>
 
 <svelte:head>
-	<title>Saved price watches — Blind Bit Boys</title>
+	<title>{L("Saved price watches — Blind Bit Boys")}</title>
 	<meta
 		name="description"
-		content="Saved price-watch tokens, listed alphabetically by symbol."
+		content={L("Saved price-watch tokens, listed alphabetically by symbol.")}
 	/>
 </svelte:head>
 
-<h1>Saved price watches</h1>
+<h1>{L("Saved price watches")}</h1>
 <p>
-	Saved tokens are listed alphabetically by symbol. Alerts and watch settings stay on the
-	<a class="story-link" href="/price-watch">Blind Bit Boys Price Watch Bot</a>.
+	{L("Saved tokens are listed alphabetically by symbol. Alerts and watch settings stay on the")}
+	<a class="story-link" href="/price-watch">{L("Blind Bit Boys Price Watch Bot")}</a>.
 </p>
 <noscript>
-	<p>This page needs JavaScript to load saved watches.</p>
+	<p>{L("This page needs JavaScript to load saved watches.")}</p>
 </noscript>
 
 {#if loading}
-	<p role="status">Loading saved watches.</p>
+	<p role="status">{L("Loading saved watches.")}</p>
 {:else if error}
-	<p role="alert">{error}</p>
+	<p role="alert">{L(error)}</p>
 {:else if !signedIn}
-	<p>Sign in to load your saved watches.</p>
+	<p>{L("Sign in to load your saved watches.")}</p>
 	<p>
-		<a class="story-link" href="/price-watch/login">Log in to Blind Bit Boys Price Watch Bot</a>
+		<a class="story-link" href="/price-watch/login">{L("Log in to Blind Bit Boys Price Watch Bot")}</a>
 	</p>
 {:else if watches && watches.length === 0}
-	<p>You have no saved watches yet.</p>
+	<p>{L("You have no saved watches yet.")}</p>
 {:else if watches}
 	<ul>
 		{#each watches as watch (watch.id)}
 			<li>
-				<h2>{watchDisplay(watch.name, watch.symbol)}</h2>
-				<p>Name: {watchDisplay(watch.name, watch.symbol)}</p>
-				<p>Chain: {chainLabel(watch.chain_id)}</p>
-				<p class="pair">Pair address: {watch.pair_address}</p>
+				<h2>{L(watchDisplay(watch.name, watch.symbol))}</h2>
+				<p>{L("Name: {v0}", { v0: L(watchDisplay(watch.name, watch.symbol)) })}</p>
+				<p>{L("Chain: {v0}", { v0: L(chainLabel(watch.chain_id)) })}</p>
+				<p class="pair">{L("Pair address: {v0}", { v0: L(watch.pair_address) })}</p>
 			</li>
 		{/each}
 	</ul>

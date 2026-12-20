@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import '@awesome.me/webawesome/dist/components/button/button.js';
 	import '@awesome.me/webawesome/dist/components/icon/icon.js';
 	import { savedSearchService, type SavedSearch } from '$lib/utils/saved.svelte';
@@ -21,6 +23,6 @@
 	><wa-icon
 		variant={savedSearchService.has(address, chainId) ? 'solid' : 'regular'}
 		name="bookmark"
-		label={savedSearchService.has(address, chainId) ? 'Remove bookmark' : 'Add bookmark'}
+		label={L(savedSearchService.has(address, chainId) ? 'Remove bookmark' : 'Add bookmark')}
 	></wa-icon></wa-button
 >

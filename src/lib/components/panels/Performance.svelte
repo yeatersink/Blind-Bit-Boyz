@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { L } from '$lib/i18n/preferences.svelte';
+
 	import '@awesome.me/webawesome/dist/components/card/card.js';
 
 	import {
@@ -112,7 +114,7 @@
 
 <wa-card>
 	<div slot="header">
-		<h2>Performance</h2>
+		<h2>{L("Performance")}</h2>
 	</div>
 
 	{#if tableData}
@@ -120,7 +122,7 @@
 			<thead>
 				<tr>
 					{#each tableData[0] as header}
-						<th>{header}</th>
+						<th>{L(header)}</th>
 					{/each}
 				</tr>
 			</thead>
@@ -128,13 +130,13 @@
 				{#each tableData.slice(1) as row, index}
 					<tr>
 						{#each row as value}
-							<td>{value}</td>
+							<td>{L(value)}</td>
 						{/each}
 					</tr>
 				{/each}
 			</tbody>
 		</table>
 	{:else}
-		<p>No performance data available.</p>
+		<p>{L("No performance data available.")}</p>
 	{/if}
 </wa-card>

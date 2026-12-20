@@ -1,27 +1,24 @@
 <script lang="ts">
+	import { chapterText, t } from '$lib/i18n/preferences.svelte';
 	import { storyChapters } from '$lib/story/chapters';
 </script>
 
 <svelte:head>
-	<title>Learn — Blind Bit Boys</title>
-	<meta
-		name="description"
-		content="Fifteen learn pages, one for each chapter of the Blind Bit Boys story. Education, not financial advice."
-	/>
+	<title>{t('learn.title')}</title>
+	<meta name="description" content={t('learn.description')} />
 </svelte:head>
 
-<h1>Learn</h1>
-<p>
-	Fifteen longer pages, one for each chapter on the homepage, including custody, block explorers, and
-	privacy. Each page links back to its place in the story.
-</p>
+<h1>{t('learn.heading')}</h1>
+<p>{t('learn.intro')}</p>
 <ul class="learn-index">
 	{#each storyChapters as chapter (chapter.slug)}
 		<li>
 			<h2>
-				<a class="story-link" href="/learn/{chapter.slug}">{chapter.label}. {chapter.title}</a>
+				<a class="story-link" href="/learn/{chapter.slug}"
+					>{chapterText(chapter.id, 'label')}. {chapterText(chapter.id, 'title')}</a
+				>
 			</h2>
 		</li>
 	{/each}
 </ul>
-<p>Not financial advice. These pages are education, as of September 2026.</p>
+<p>{t('learn.note')}</p>
